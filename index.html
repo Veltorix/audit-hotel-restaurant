@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏨 Professional Hospitality Audit Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            transition: all 0.2s ease;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div id="app"></div>
+
+    <script>
+        // Complete Audit App in Vanilla JS
+        class AuditApp {
+            constructor() {
+                this.activeTab = 'overview';
+                this.editMode = false;
+                this.expandedCategory = 'kitchen';
+
+                this.clientData = {
+                    restaurantName: 'Fine Dine Hotel Restaurant',
+                    city: 'Noida',
+                    auditDate: '2025-01-15',
+                    monthlyRevenue: 1000000,
+                    covers: 280,
+                    avgBill: 1200,
+                    staffCount: 42,
+                    foodCostPercent: 33,
+                    laborCostPercent: 28,
+                    googleRating: 4.0,
+                    reviewsPerMonth: 14
+                };
+
+                this.tempClientData = { ...this.clientData };
+
+                this.auditChecklist = [
+                    {
+                        id: 'kitchen',
+                        name: '👨‍🍳 Kitchen Operations & Portion Control',
+                        icon: '🍽️',
+                        color: 'from-amber-900/40 to-amber-800/40',
+                        borderColor: 'border-amber-500/50',
+                        items: [
+                            { id: 'portion_standard', question: 'Are standardized portions documented?', answer: 'No', lossPercent: 10, lossBase: 'foodcost' },
+                            { id: 'portion_tools', question: 'Are portion control utensils in use?', answer: 'No', lossPercent: 3, lossBase: 'foodcost' },
+                            { id: 'recipe_cards', question: 'Are recipe cards with plating standards available?', answer: 'No', lossPercent: 2, lossBase: 'foodcost' },
+                            { id: 'portion_audits', question: 'Are weekly portion audits conducted?', answer: 'No', lossPercent: 2, lossBase: 'foodcost' }
+                        ]
+                    },
+                    {
+                        id: 'storage',
+                        name: '🔓 Store Security & Inventory Control',
+                        icon: '🔐',
+                        color: 'from-red-900/40 to-red-800/40',
+                        borderColor: 'border-red-500/50',
+                        items: [
+                            { id: 'store_locked', question: 'Is raw material store locked during service?', answer: 'No', lossPercent: 5, lossBase: 'foodcost' },
+                            { id: 'access_log', question: 'Is there a single access point with logging?', answer: 'No', lossPercent: 3, lossBase: 'foodcost' },
+                            { id: 'inventory_checks', question: 'Are daily inventory spot checks done?', answer: 'No', lossPercent: 1.5, lossBase: 'foodcost' },
+                            { id: 'variance_tracking', question: 'Is stock variance tracked monthly?', answer: 'No', lossPercent: 1.5, lossBase: 'foodcost' }
+                        ]
+                    },
+                    {
+                        id: 'wastage',
+                        name: '🗑️ Wastage Management & Tracking',
+                        icon: '📋',
+                        color: 'from-orange-900/40 to-orange-800/40',
+                        borderColor: 'border-orange-500/50',
+                        items: [
+                            { id: 'wastage_register', question: 'Is daily wastage register maintained?', answer: 'No', lossPercent: 2, lossBase: 'foodcost' },
+                            { id: 'waste_quantified', question: 'Is wastage quantified by category?', answer: 'No', lossPercent: 2, lossBase: 'foodcost' },
+                            { id: 'root_cause', question: 'Are root cause analysis done for high waste?', answer: 'No', lossPercent: 1.5, lossBase: 'foodcost' },
+                            { id: 'plate_waste', question: 'Is plate waste measured & tracked?', answer: 'No', lossPercent: 1.5, lossBase: 'foodcost' }
+                        ]
+                    },
+                    {
+                        id: 'cash',
+                        name: '💰 Cash & Financial Controls',
+                        icon: '💵',
+                        color: 'from-emerald-900/40 to-emerald-800/40',
+                        borderColor: 'border-emerald-500/50',
+                        items: [
+                            { id: 'daily_reconciliation', question: 'Is daily cash reconciliation performed?', answer: 'Partial', lossPercent: 0.3, lossBase: 'revenue' },
+                            { id: 'two_person', question: 'Is reconciliation done by two people?', answer: 'No', lossPercent: 0.2, lossBase: 'revenue' },
+                            { id: 'discount_approval', question: 'Do discounts require manager approval?', answer: 'No', lossPercent: 0.5, lossBase: 'revenue' },
+                            { id: 'unauthorized_discounts', question: 'Are unauthorized discounts observed?', answer: 'Yes', lossPercent: 0.5, lossBase: 'revenue' }
+                        ]
+                    },
+                    {
+                        id: 'revenue',
+                        name: '📱 Revenue Capture & Upselling',
+                        icon: '⬆️',
+                        color: 'from-green-900/40 to-green-800/40',
+                        borderColor: 'border-green-500/50',
+                        items: [
+                            { id: 'addon_compliance', question: 'Do staff request addons with orders (compliance %)?', answer: '20%', lossPercent: 12, lossBase: 'revenue' },
+                            { id: 'review_request', question: 'Do staff request Google reviews from customers?', answer: 'No', lossPercent: 3, lossBase: 'revenue' },
+                            { id: 'delivery_optimization', question: 'Are delivery channels optimized (multi-platform)?', answer: 'Partial', lossPercent: 1.5, lossBase: 'revenue' },
+                            { id: 'premium_items', question: 'Are premium items & positioning offered?', answer: 'No', lossPercent: 3, lossBase: 'revenue' }
+                        ]
+                    },
+                    {
+                        id: 'staff',
+                        name: '⏰ Staff Discipline & Attendance',
+                        icon: '👥',
+                        color: 'from-blue-900/40 to-blue-800/40',
+                        borderColor: 'border-blue-500/50',
+                        items: [
+                            { id: 'attendance_tracked', question: 'Is attendance tracked digitally?', answer: 'No', lossPercent: 2, lossBase: 'labor' },
+                            { id: 'late_coming', question: 'How frequent is late coming?', answer: 'Common', lossPercent: 1.5, lossBase: 'labor' },
+                            { id: 'absenteeism', question: 'What is monthly absenteeism percentage?', answer: '15-20%', lossPercent: 2, lossBase: 'labor' },
+                            { id: 'policy_enforcement', question: 'Is attendance policy enforced?', answer: 'Weak', lossPercent: 1, lossBase: 'labor' }
+                        ]
+                    },
+                    {
+                        id: 'reputation',
+                        name: '⭐ Digital Presence & Reputation',
+                        icon: '🌟',
+                        color: 'from-yellow-900/40 to-yellow-800/40',
+                        borderColor: 'border-yellow-500/50',
+                        items: [
+                            { id: 'google_rating', question: 'What is current Google rating?', answer: '4.0/5.0', lossPercent: 4, lossBase: 'revenue' },
+                            { id: 'review_gap', question: 'Reviews per month vs target (45+)?', answer: '14', lossPercent: 3, lossBase: 'revenue' },
+                            { id: 'reputation_system', question: 'Is reputation management system active?', answer: 'No', lossPercent: 1.5, lossBase: 'revenue' },
+                            { id: 'platform_presence', question: 'Multi-platform presence (Zomato, Swiggy)?', answer: 'Partial', lossPercent: 1, lossBase: 'revenue' }
+                        ]
+                    }
+                ];
+
+                this.init();
+            }
+
+            formatCurrency(value) {
+                if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
+                if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+                if (value >= 1000) return `₹${(value / 1000).toFixed(1)}K`;
+                return `₹${value.toFixed(0)}`;
+            }
+
+            calculateLosses() {
+                const monthlyRev = this.clientData.monthlyRevenue;
+                const foodCost = (monthlyRev * this.clientData.foodCostPercent) / 100;
+                const laborCost = (monthlyRev * this.clientData.laborCostPercent) / 100;
+
+                const losses = {};
+                let totalLoss = 0;
+
+                this.auditChecklist.forEach(category => {
+                    let categoryLoss = 0;
+                    const itemLosses = [];
+
+                    category.items.forEach(item => {
+                        let itemLoss = 0;
+                        let multiplier = 1;
+
+                        if (item.answer === 'Yes') multiplier = 0;
+                        else if (item.answer === 'Partial') multiplier = 0.5;
+                        else if (item.answer === 'No') multiplier = 1;
+                        else if (item.answer.includes('%')) {
+                            const num = parseFloat(item.answer);
+                            if (!isNaN(num)) multiplier = num / 100;
+                        }
+
+                        if (item.lossBase === 'foodcost') {
+                            itemLoss = (foodCost * item.lossPercent / 100) * multiplier;
+                        } else if (item.lossBase === 'revenue') {
+                            itemLoss = (monthlyRev * item.lossPercent / 100) * multiplier;
+                        } else if (item.lossBase === 'labor') {
+                            itemLoss = (laborCost * item.lossPercent / 100) * multiplier;
+                        }
+
+                        categoryLoss += itemLoss;
+                        itemLosses.push({ question: item.question, loss: itemLoss });
+                    });
+
+                    losses[category.id] = {
+                        name: category.name,
+                        icon: category.icon,
+                        color: category.color,
+                        borderColor: category.borderColor,
+                        totalLoss: categoryLoss,
+                        items: itemLosses
+                    };
+                    totalLoss += categoryLoss;
+                });
+
+                return { losses, totalLoss, totalMonthlyRevenue: monthlyRev };
+            }
+
+            updateChecklistAnswer(categoryId, itemId, newAnswer) {
+                this.auditChecklist = this.auditChecklist.map(cat => {
+                    if (cat.id === categoryId) {
+                        return {
+                            ...cat,
+                            items: cat.items.map(item => {
+                                if (item.id === itemId) {
+                                    return { ...item, answer: newAnswer };
+                                }
+                                return item;
+                            })
+                        };
+                    }
+                    return cat;
+                });
+                this.render();
+            }
+
+            generateReport() {
+                const { losses, totalLoss } = this.calculateLosses();
+                const leakagePercent = (totalLoss / this.clientData.monthlyRevenue) * 100;
+
+                let reportContent = `
+╔════════════════════════════════════════════════════════════════════╗
+║        HOSPITALITY PROFIT AUDIT & REAL-TIME LOSS ANALYSIS         ║
+║                    CONFIDENTIAL CLIENT REPORT                      ║
+╚════════════════════════════════════════════════════════════════════╝
+
+RESTAURANT INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Name: ${this.clientData.restaurantName}
+Location: ${this.clientData.city}
+Audit Date: ${this.clientData.auditDate}
+Monthly Revenue: ${this.formatCurrency(this.clientData.monthlyRevenue)}
+Daily Covers: ${this.clientData.covers} | Avg Bill: ₹${this.clientData.avgBill}
+Staff Count: ${this.clientData.staffCount}
+
+EXECUTIVE SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Total Monthly Profit Leakage: ${this.formatCurrency(totalLoss)}
+Percentage of Revenue Lost: ${leakagePercent.toFixed(2)}%
+Annual Profit Exposure: ${this.formatCurrency(totalLoss * 12)}
+
+CATEGORY-BY-CATEGORY LOSS BREAKDOWN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${Object.entries(losses).map(([key, category]) => `
+${category.name}
+Loss Amount: ${this.formatCurrency(category.totalLoss)} per month
+Annual Exposure: ${this.formatCurrency(category.totalLoss * 12)}
+
+Details:
+${category.items.map(item => `  • ${item.question}: ${this.formatCurrency(item.loss)}`).join('\n')}
+`).join('\n')}
+
+RECOVERY POTENTIAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Conservative (60%): ${this.formatCurrency(totalLoss * 0.60)} over 90 days
+Realistic (85%): ${this.formatCurrency(totalLoss * 0.85)} over 90 days
+Optimistic (100%): ${this.formatCurrency(totalLoss)} over 90 days
+
+Monthly Recurring Benefit: ${this.formatCurrency(totalLoss)} after implementation
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Generated: ${new Date().toLocaleDateString()}
+🎯 Professional Hospitality Consulting | Transforming Restaurants
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                `;
+
+                const element = document.createElement('a');
+                element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(reportContent));
+                element.setAttribute('download', `${this.clientData.restaurantName.replace(/\s/g, '_')}_Audit_${this.clientData.auditDate}.txt`);
+                element.click();
+            }
+
+            init() {
+                this.render();
+            }
+
+            render() {
+                const { losses, totalLoss, totalMonthlyRevenue } = this.calculateLosses();
+                const leakagePercent = (totalLoss / totalMonthlyRevenue) * 100;
+
+                document.getElementById('app').innerHTML = `
+                    <div class="min-h-screen pb-32">
+                        <!-- Header -->
+                        <div class="sticky top-0 z-50 bg-gradient-to-r from-slate-900 to-blue-900 border-b border-blue-500/30 p-4 md:p-6">
+                            <div class="flex justify-between items-start gap-4 mb-4">
+                                <div>
+                                    <h1 class="text-2xl md:text-3xl font-bold mb-1">🏨 Real-Time Audit Suite</h1>
+                                    <p class="text-blue-300 text-sm">${this.clientData.restaurantName} • ${this.clientData.city}</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="app.editMode = !app.editMode; app.render();" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded-lg font-semibold text-sm">
+                                        ✏️ ${this.editMode ? 'Done' : 'Edit'}
+                                    </button>
+                                    <button onclick="app.generateReport();" class="flex items-center gap-2 bg-green-600 hover:bg-green-700 px-3 py-2 rounded-lg font-semibold text-sm">
+                                        📥 Report
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Live Loss Display -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="bg-red-900/40 border border-red-500/50 rounded-lg p-3">
+                                    <p class="text-red-300 text-xs mb-1">💸 Total Monthly Loss</p>
+                                    <p class="text-2xl md:text-3xl font-bold text-red-300">${this.formatCurrency(totalLoss)}</p>
+                                    <p class="text-red-400 text-xs mt-1">${leakagePercent.toFixed(2)}% of revenue</p>
+                                </div>
+                                <div class="bg-orange-900/40 border border-orange-500/50 rounded-lg p-3">
+                                    <p class="text-orange-300 text-xs mb-1">📈 Annual Loss</p>
+                                    <p class="text-2xl md:text-3xl font-bold text-orange-300">${this.formatCurrency(totalLoss * 12)}</p>
+                                    <p class="text-orange-400 text-xs mt-1">if no changes made</p>
+                                </div>
+                                <div class="bg-green-900/40 border border-green-500/50 rounded-lg p-3">
+                                    <p class="text-green-300 text-xs mb-1">🚀 90-Day Recovery</p>
+                                    <p class="text-2xl md:text-3xl font-bold text-green-300">${this.formatCurrency(totalLoss * 0.85)}</p>
+                                    <p class="text-green-400 text-xs mt-1">at 85% execution</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${this.editMode ? this.renderEditPanel() : ''}
+
+                        <!-- Tabs -->
+                        <div class="bg-slate-900/50 border-b border-blue-500/20 sticky top-32 md:top-24 z-40 overflow-x-auto">
+                            <div class="flex gap-1 p-2 md:p-4 min-w-max md:min-w-full md:justify-center">
+                                ${['overview', 'checklist', 'analysis', 'summary'].map(tab => `
+                                    <button onclick="app.activeTab = '${tab}'; app.render();" class="px-3 md:px-4 py-2 rounded-lg font-semibold text-sm whitespace-nowrap ${this.activeTab === tab ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
+                                        ${tab === 'overview' ? '📊 Overview' : tab === 'checklist' ? '✓ Checklist' : tab === 'analysis' ? '💹 Analysis' : '📋 Summary'}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-4 md:p-6 max-w-6xl mx-auto">
+                            ${this.activeTab === 'overview' ? this.renderOverview(totalLoss, leakagePercent, totalMonthlyRevenue) : ''}
+                            ${this.activeTab === 'checklist' ? this.renderChecklist(losses) : ''}
+                            ${this.activeTab === 'analysis' ? this.renderAnalysis(losses, totalLoss, leakagePercent) : ''}
+                            ${this.activeTab === 'summary' ? this.renderSummary(losses, totalLoss, leakagePercent) : ''}
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-slate-900 to-blue-900 border-t border-blue-500/30 p-4 text-center">
+                            <p class="text-slate-300 text-xs md:text-sm mb-1">🎯 <span class="font-semibold">Professional Hospitality Consulting</span></p>
+                            <p class="text-slate-400 text-xs">Transforming Restaurants Into Profit-Driven Businesses | Real-Time Audit Analysis</p>
+                            <p class="text-slate-500 text-xs mt-1">📧 Data Protection Assured | 🔒 Secure & Professional | 💼 Enterprise-Grade Auditing</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderEditPanel() {
+                return `
+                    <div class="bg-slate-900/80 border-b border-blue-500/30 p-4 md:p-6 space-y-4 max-h-80 overflow-y-auto">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-slate-400 text-xs block mb-1">Restaurant Name</label>
+                                <input type="text" value="${this.tempClientData.restaurantName}" onchange="app.tempClientData.restaurantName = this.value;" class="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white text-sm">
+                            </div>
+                            <div>
+                                <label class="text-slate-400 text-xs block mb-1">City</label>
+                                <input type="text" value="${this.tempClientData.city}" onchange="app.tempClientData.city = this.value;" class="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white text-sm">
+                            </div>
+                            <div>
+                                <label class="text-slate-400 text-xs block mb-1">Monthly Revenue (₹)</label>
+                                <input type="number" value="${this.tempClientData.monthlyRevenue}" onchange="app.tempClientData.monthlyRevenue = parseInt(this.value) || 0;" class="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white text-sm">
+                            </div>
+                            <div>
+                                <label class="text-slate-400 text-xs block mb-1">Daily Covers</label>
+                                <input type="number" value="${this.tempClientData.covers}" onchange="app.tempClientData.covers = parseInt(this.value) || 0;" class="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white text-sm">
+                            </div>
+                        </div>
+                        <button onclick="app.clientData = {...app.tempClientData}; app.editMode = false; app.render();" class="w-full bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg font-semibold transition-all text-sm">
+                            Save & See Live Updates
+                        </button>
+                    </div>
+                `;
+            }
+
+            renderOverview(totalLoss, leakagePercent, totalMonthlyRevenue) {
+                return `
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-r from-red-900/40 to-red-800/40 border-2 border-red-500/50 rounded-lg p-4 md:p-6">
+                            <h2 class="text-2xl md:text-3xl font-bold mb-3">💸 Total Profit Loss</h2>
+                            <p class="text-4xl md:text-5xl font-bold text-red-300 mb-2">${this.formatCurrency(totalLoss)}</p>
+                            <p class="text-red-200 text-sm">Monthly loss (${leakagePercent.toFixed(2)}% of revenue)</p>
+                            <p class="text-red-300 text-sm mt-2">Annual exposure: ${this.formatCurrency(totalLoss * 12)}</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-blue-900/30 border border-blue-500/50 rounded-lg p-4 md:p-6">
+                                <p class="text-blue-300 text-sm mb-2">💵 Monthly Revenue</p>
+                                <p class="text-3xl font-bold">${this.formatCurrency(totalMonthlyRevenue)}</p>
+                                <p class="text-blue-300 text-xs mt-2">${this.clientData.covers} covers/day @ ₹${this.clientData.avgBill}/bill</p>
+                            </div>
+                            <div class="bg-green-900/30 border border-green-500/50 rounded-lg p-4 md:p-6">
+                                <p class="text-green-300 text-sm mb-2">🚀 90-Day Recovery (85%)</p>
+                                <p class="text-3xl font-bold text-green-300">${this.formatCurrency(totalLoss * 0.85)}</p>
+                                <p class="text-green-300 text-xs mt-2">Realistic execution scenario</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-orange-900/20 border border-orange-500/30 rounded-lg p-4 md:p-6">
+                            <h3 class="font-bold mb-3">⚠️ Key Takeaways</h3>
+                            <ul class="space-y-2 text-sm text-slate-300">
+                                <li>✓ Restaurant is losing <span class="font-bold text-red-400">${this.formatCurrency(totalLoss)}/month</span></li>
+                                <li>✓ This is <span class="font-bold text-red-400">${leakagePercent.toFixed(1)}%</span> of monthly revenue</li>
+                                <li>✓ Annual impact: <span class="font-bold text-red-400">${this.formatCurrency(totalLoss * 12)}</span></li>
+                                <li>✓ 90-day recovery potential: <span class="font-bold text-green-400">${this.formatCurrency(totalLoss * 0.85)}</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderChecklist(losses) {
+                return `
+                    <div class="space-y-4">
+                        <div class="bg-blue-900/20 border border-blue-500/30 rounded-lg p-4 mb-4">
+                            <h2 class="text-lg md:text-xl font-bold mb-2">📋 Interactive Audit Checklist</h2>
+                            <p class="text-blue-300 text-sm">Select Yes/No/Partial for each question → See losses update INSTANTLY above</p>
+                        </div>
+
+                        ${this.auditChecklist.map(category => {
+                            const categoryLoss = losses[category.id].totalLoss;
+                            const isExpanded = this.expandedCategory === category.id;
+                            return `
+                                <div class="bg-gradient-to-r ${category.color} border-2 ${category.borderColor} rounded-lg overflow-hidden">
+                                    <button onclick="app.expandedCategory = '${isExpanded ? '' : category.id}'; app.render();" class="w-full p-4 md:p-5 hover:opacity-80 transition-all text-left flex justify-between items-center">
+                                        <div class="flex-1">
+                                            <h3 class="text-base md:text-lg font-bold mb-2">${category.name}</h3>
+                                            <p class="text-slate-300 text-xs md:text-sm">${category.items.length} audit questions</p>
+                                        </div>
+                                        <div class="text-right flex-shrink-0">
+                                            <p class="text-lg md:text-2xl font-bold text-red-300">${this.formatCurrency(categoryLoss)}</p>
+                                            <p class="text-slate-400 text-xs">monthly loss</p>
+                                        </div>
+                                    </button>
+
+                                    ${isExpanded ? `
+                                        <div class="bg-slate-900/50 border-t-2 divide-y divide-slate-700">
+                                            ${category.items.map((item, idx) => {
+                                                const itemLoss = losses[category.id].items[idx].loss;
+                                                return `
+                                                    <div class="p-4 space-y-3">
+                                                        <div class="flex justify-between items-start gap-2">
+                                                            <p class="text-sm md:text-base font-semibold flex-1">${item.question}</p>
+                                                            <div class="text-right flex-shrink-0">
+                                                                <p class="text-red-400 font-bold text-sm">${this.formatCurrency(itemLoss)}</p>
+                                                                <p class="text-slate-400 text-xs">loss/month</p>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div class="flex gap-2 flex-wrap">
+                                                            ${['Yes', 'Partial', 'No'].map(option => `
+                                                                <button onclick="app.updateChecklistAnswer('${category.id}', '${item.id}', '${option}');" class="px-4 py-2 rounded font-semibold transition-all text-sm ${item.answer === option ? 'bg-blue-600 text-white ring-2 ring-blue-400' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}">
+                                                                    ${option}
+                                                                </button>
+                                                            `).join('')}
+                                                        </div>
+
+                                                        <div class="bg-slate-800/50 rounded p-2 text-xs text-slate-300 border border-slate-700">
+                                                            <span class="text-slate-400">Current Loss: </span>
+                                                            <span class="${itemLoss > 0 ? 'text-red-400' : 'text-green-400'} font-bold">
+                                                                ${this.formatCurrency(itemLoss)}/month
+                                                            </span>
+                                                            ${item.answer === 'Yes' ? '<span class="text-green-400 ml-2">✓ No Loss!</span>' : ''}
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            renderAnalysis(losses, totalLoss, leakagePercent) {
+                return `
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-r from-red-900/40 to-red-800/40 border-2 border-red-500/50 rounded-lg p-4 md:p-6">
+                            <h2 class="text-2xl md:text-3xl font-bold">💥 Total Loss: ${this.formatCurrency(totalLoss)}</h2>
+                            <p class="text-red-200 text-sm mt-2">${leakagePercent.toFixed(2)}% of revenue</p>
+                        </div>
+
+                        ${Object.entries(losses).map(([key, category]) => `
+                            <div class="bg-gradient-to-r ${category.color} border-2 ${category.borderColor} rounded-lg p-4 md:p-6">
+                                <div class="flex justify-between items-start mb-3">
+                                    <h3 class="text-lg md:text-xl font-bold">${category.name}</h3>
+                                    <div class="text-right">
+                                        <p class="text-2xl md:text-3xl font-bold">${this.formatCurrency(category.totalLoss)}</p>
+                                        <p class="text-xs opacity-75">per month</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-2">
+                                    ${category.items.map(item => `
+                                        <div class="flex justify-between items-center p-2 bg-slate-800/50 rounded text-sm">
+                                            <span class="flex-1">${item.question}</span>
+                                            <span class="font-bold ml-2">${this.formatCurrency(item.loss)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+
+                                <div class="p-3 bg-slate-900/50 border-t rounded mt-3">
+                                    <p class="text-xs opacity-75 mb-1">Annual: ${this.formatCurrency(category.totalLoss * 12)}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            renderSummary(losses, totalLoss, leakagePercent) {
+                return `
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-r from-purple-900/40 to-blue-900/40 border-2 border-purple-500/50 rounded-lg p-4 md:p-6">
+                            <h2 class="text-2xl font-bold mb-4">📊 Complete Audit Summary</h2>
+                            
+                            <div class="bg-slate-800/50 border border-slate-700 rounded-lg p-4 mb-4">
+                                <h3 class="font-bold text-lg mb-3">Restaurant Details</h3>
+                                <div class="grid grid-cols-2 gap-3 text-sm">
+                                    <div><p class="text-slate-400">Name</p><p class="font-bold">${this.clientData.restaurantName}</p></div>
+                                    <div><p class="text-slate-400">City</p><p class="font-bold">${this.clientData.city}</p></div>
+                                    <div><p class="text-slate-400">Revenue</p><p class="font-bold">${this.formatCurrency(this.clientData.monthlyRevenue)}</p></div>
+                                    <div><p class="text-slate-400">Staff</p><p class="font-bold">${this.clientData.staffCount}</p></div>
+                                </div>
+                            </div>
+
+                            <div class="bg-red-900/20 border border-red-500/30 rounded-lg p-4">
+                                <h3 class="font-bold text-lg mb-3">Loss Summary</h3>
+                                ${Object.entries(losses).map(([key, category]) => `
+                                    <div class="flex justify-between items-center p-2 bg-slate-800/50 rounded text-sm mb-2">
+                                        <span>${category.icon}</span>
+                                        <span class="font-bold text-red-400">${this.formatCurrency(category.totalLoss)}</span>
+                                    </div>
+                                `).join('')}
+                                <div class="flex justify-between items-center p-3 bg-red-900/40 border border-red-500/30 rounded-lg font-bold mt-2">
+                                    <span>Total</span>
+                                    <span class="text-red-300">${this.formatCurrency(totalLoss)}</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-green-900/20 border border-green-500/30 rounded-lg p-4 mt-4">
+                                <h3 class="font-bold text-lg mb-3">Recovery Plan (90 Days)</h3>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between p-2 bg-yellow-900/30 rounded">
+                                        <span>Conservative (60%)</span>
+                                        <span class="font-bold">${this.formatCurrency(totalLoss * 0.60)}</span>
+                                    </div>
+                                    <div class="flex justify-between p-2 bg-green-900/40 rounded font-bold">
+                                        <span>Realistic (85%) ✓</span>
+                                        <span class="text-green-400">${this.formatCurrency(totalLoss * 0.85)}</span>
+                                    </div>
+                                    <div class="flex justify-between p-2 bg-blue-900/30 rounded">
+                                        <span>Optimistic (100%)</span>
+                                        <span class="font-bold">${this.formatCurrency(totalLoss)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        const app = new AuditApp();
+    </script>
+</body>
+</html>
